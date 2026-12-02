@@ -3489,6 +3489,16 @@ function fillHTML(s){
     '<input type="range" class="adj-slider tp-fillop" min="0" max="100" value="'+(s.fillOpacity!=null?s.fillOpacity:30)+'">'+
     '<span class="adj-val tp-fillop-val">'+(s.fillOpacity!=null?s.fillOpacity:30)+'</span></div>';
 }
+// 塗りの1行版（省略線用）: オン＋色＋透明度スライダーを同じ行に収める。
+// 本体側の「透明度」行とラベルが重なって紛らわしくならないよう、こちらはラベル無しで
+// 塗り行の中に置く。クラス名は fillHTML と共通で、バインドはそのまま使える。
+function fillCompactHTML(s){
+  return '<div class="adj-row"><span class="adj-label">'+tr('cFill')+'</span>'+
+    '<label style="display:flex;align-items:center;gap:3px;font-size:11px;cursor:pointer"><input type="checkbox" class="tp-fill"'+(s.fillEnabled?' checked':'')+'> '+tr('cOn')+'</label>'+
+    '<input type="color" class="tp-fillc tp-color-inp" value="'+(s.fillColor||'#ffffff')+'">'+
+    '<input type="range" class="adj-slider tp-fillop" min="0" max="100" value="'+(s.fillOpacity!=null?s.fillOpacity:100)+'" style="flex:1;min-width:70px;margin-left:6px">'+
+    '<span class="adj-val tp-fillop-val">'+(s.fillOpacity!=null?s.fillOpacity:100)+'</span></div>';
+}
 // 線・矢印の整形メニュー（コンパクトな1行）
 function lineOpsHTML(){
   const b=(op,label,title)=>'<button type="button" class="adj-btn tp-line-op" data-op="'+op+'" title="'+title+'">'+label+'</button>';
@@ -3593,7 +3603,7 @@ function renderToppingControlsHTML(t){
   if(type==='ellipsis'){
     return adjRowHTML('X%','tp-x',0,100,t.x,'tp-x-val',0.1)+adjRowHTML('Y%','tp-y',0,100,t.y,'tp-y-val',0.1)+
       sizeLockHTML(t)+colorLineHTML(t,{label:tr('cColor')})+
-      adjRowHTML(tr('cWaveCount'),'tp-wave-count',2,12,t.waveCount||4,'tp-wave-count-val')+fillHTML(t)+opacityHTML(t);
+      adjRowHTML(tr('cWaveCount'),'tp-wave-count',2,12,t.waveCount||4,'tp-wave-count-val')+opacityHTML(t)+fillCompactHTML(t);
   }
   if(type==='poly'){
     let html=(t.points||[]).map((p,i)=>
