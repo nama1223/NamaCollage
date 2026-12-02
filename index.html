@@ -55,6 +55,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 #lang-switch button.active{background:var(--prime);color:#fff}
 #count-badge{background:var(--prime);color:#fff;font-size:11px;font-weight:700;
   padding:3px 8px;border-radius:20px;display:none;flex-shrink:0;}
+.tp-cat-sel optgroup{font-style:normal;padding:0;margin:0}
+.tp-cat-sel option{padding:2px 4px}
 
 /* Main / scroll */
 #main{flex:1;min-height:0;overflow:hidden;}
@@ -515,6 +517,7 @@ html[lang="en"] .ca-label{width:64px;}
           <option value="arrow" data-i18n="tp_arrow">→ 矢印</option>
           <option value="draw-line" data-i18n="tp_drawFree">✏️ フリー</option>
           <option value="burst" data-i18n="tp_burst">💥 集中線</option>
+          <option value="ellipsis" data-i18n="tp_ellipsis">〰 省略線</option>
         </select>
         <select class="adj-select tp-cat-sel" id="tp-sel-shape" style="max-width:110px;flex:0 0 auto">
           <option value="" data-i18n="grpShapes">□ 図形</option>
@@ -536,6 +539,7 @@ html[lang="en"] .ca-label{width:64px;}
             <option value="mosaic-poly" data-i18n="tp_mosaicPoly">⬛⬟ モザイク 多角</option>
             <option value="draw-mosaic" data-i18n="tp_drawFree">✏️ フリー</option>
           </optgroup>
+          <option value="blur-fade" data-i18n="tp_blurFade">🫧▽ ぼかしフェード</option>
         </select>
         <button type="button" id="tp-undo" class="tp-ud-btn" disabled data-i18n-title="tpUndo" title="元に戻す">↩<span class="tp-ud-badge" id="tp-undo-badge"></span></button>
         <button type="button" id="tp-redo" class="tp-ud-btn" disabled data-i18n-title="tpRedo" title="やり直し">↪<span class="tp-ud-badge" id="tp-redo-badge"></span></button>
@@ -907,7 +911,7 @@ ja: {
   tpEmpty: '先に「プレビュー」タブで<br>画像を生成してください',
   tpStorageOpen: '💾 トッピングの保管・読み込み', tpStorageShort: '💾 保管',
   tpAddText: '✍️ テキスト', tpAddImage: '🖼️ 画像',
-  grpLines: '— 線・矢印', tp_line: '— 直線', tp_arrow: '→ 矢印', tp_drawFree: '✏️ フリー', tp_burst: '💥 集中線',
+  grpLines: '— 線・矢印', tp_line: '— 直線', tp_arrow: '→ 矢印', tp_drawFree: '✏️ フリー', tp_burst: '💥 集中線', tp_ellipsis: '〰 省略線', tp_blurFade: '🫧▽ ぼかしフェード',
   grpShapes: '□ 図形', tp_rect: '□ 四角形', tp_ellipse: '○ 楕円', tp_poly: '⬟ 多角形',
   grpFilters: '🫧 フィルタ', grpBlur: 'ぼかし', grpMosaic: 'モザイク',
   tp_blurRect: '🫧□ ぼかし 四角', tp_blurEllipse: '🫧○ ぼかし 楕円', tp_blurPoly: '🫧⬟ ぼかし 多角',
@@ -915,9 +919,9 @@ ja: {
   tpUndo: '元に戻す', tpRedo: 'やり直し', tpStorageTitle: 'トッピングの保管・読み込み',
   tpClearAll: '🗑️ トッピングを全て消去',
   tpl_text: '✍️ テキスト', tpl_image: '🖼️ 画像', tpl_line: '— 直線', tpl_arrow: '→ 矢印', tpl_rect: '□ 四角形', tpl_ellipse: '○ 楕円', tpl_poly: '⬟ 多角形',
-  tpl_blurRect: '🫧□ ぼかし', tpl_blurEllipse: '🫧○ ぼかし', tpl_blurPoly: '🫧⬟ ぼかし', tpl_mosaicRect: '⬛□ モザイク', tpl_mosaicEllipse: '⬛○ モザイク', tpl_mosaicPoly: '⬛⬟ モザイク', tpl_drawLine: '✏️ 線描画', tpl_drawBlur: '🫧 ぼかし描画', tpl_drawMosaic: '⬛ モザイク描画', tpl_burst: '💥 集中線',
+  tpl_blurRect: '🫧□ ぼかし', tpl_blurEllipse: '🫧○ ぼかし', tpl_blurPoly: '🫧⬟ ぼかし', tpl_mosaicRect: '⬛□ モザイク', tpl_mosaicEllipse: '⬛○ モザイク', tpl_mosaicPoly: '⬛⬟ モザイク', tpl_drawLine: '✏️ 線描画', tpl_drawBlur: '🫧 ぼかし描画', tpl_drawMosaic: '⬛ モザイク描画', tpl_burst: '💥 集中線', tpl_ellipsis: '〰 省略線', tpl_blurFade: '🫧▽ フェード',
   tpSettings: '{0} の設定', tpDefaultText: 'テキスト',
-  cOutline: '縁取り', cShadow: '影', cBlur: 'ぼかし', cColor: '色', cWidth: '太さ', cFill: '塗り', cOpacity: '透明度',
+  cOutline: '縁取り', cShadow: '影', cBlur: 'ぼかし', cColor: '色', cWidth: '太さ', cFill: '塗り', cOpacity: '透明度', cWaveCount: '波の数', cFadeDir: 'フェード方向', cFadeDown: '↓ 下へ', cFadeUp: '↑ 上へ', cFadeRight: '→ 右へ', cFadeLeft: '← 左へ',
   cShapeOps: '整形', cMakeH: '水平にする', cMakeV: '垂直にする', cSnap45: '45°刻みの最寄りの角度にする', cSwapEnds: '始点と終点を入れ替える',
   cEraser: '消しゴム', cOn: 'オン', cEraserDraw: 'このアイテムに消しゴムで描く', cHeadBoth: '始点にも矢じりを付ける', cWpct: '幅%', cHpct: '高%', cHpctTitle: '幅と同じ単位（画像幅の%）', cSize: 'サイズ', cTextColor: '文字色', cAlign: '配置',
   cCenter: '中央', cLeft: '左', cRight: '右', cFont: 'フォント', cFontSansGroup: 'ゴシック', cFontDefault: 'ゴシック（標準）',
@@ -1017,7 +1021,7 @@ en: {
   tpEmpty: 'Generate an image first<br>in the Preview tab',
   tpStorageOpen: '💾 Save / Load toppings', tpStorageShort: '💾 Store',
   tpAddText: '✍️ Text', tpAddImage: '🖼️ Image',
-  grpLines: '— Lines & arrows', tp_line: '— Line', tp_arrow: '→ Arrow', tp_drawFree: '✏️ Freehand', tp_burst: '💥 Burst lines',
+  grpLines: '— Lines & arrows', tp_line: '— Line', tp_arrow: '→ Arrow', tp_drawFree: '✏️ Freehand', tp_burst: '💥 Burst lines', tp_ellipsis: '〰 Ellipsis line', tp_blurFade: '🫧▽ Blur fade',
   grpShapes: '□ Shapes', tp_rect: '□ Rectangle', tp_ellipse: '○ Ellipse', tp_poly: '⬟ Polygon',
   grpFilters: '🫧 Filters', grpBlur: 'Blur', grpMosaic: 'Mosaic',
   tp_blurRect: '🫧□ Blur rect', tp_blurEllipse: '🫧○ Blur ellipse', tp_blurPoly: '🫧⬟ Blur poly',
@@ -1025,9 +1029,9 @@ en: {
   tpUndo: 'Undo', tpRedo: 'Redo', tpStorageTitle: 'Save / Load toppings',
   tpClearAll: '🗑️ Delete all toppings',
   tpl_text: '✍️ Text', tpl_image: '🖼️ Image', tpl_line: '— Line', tpl_arrow: '→ Arrow', tpl_rect: '□ Rectangle', tpl_ellipse: '○ Ellipse', tpl_poly: '⬟ Polygon',
-  tpl_blurRect: '🫧□ Blur', tpl_blurEllipse: '🫧○ Blur', tpl_blurPoly: '🫧⬟ Blur', tpl_mosaicRect: '⬛□ Mosaic', tpl_mosaicEllipse: '⬛○ Mosaic', tpl_mosaicPoly: '⬛⬟ Mosaic', tpl_drawLine: '✏️ Freehand line', tpl_drawBlur: '🫧 Blur draw', tpl_drawMosaic: '⬛ Mosaic draw', tpl_burst: '💥 Burst lines',
+  tpl_blurRect: '🫧□ Blur', tpl_blurEllipse: '🫧○ Blur', tpl_blurPoly: '🫧⬟ Blur', tpl_mosaicRect: '⬛□ Mosaic', tpl_mosaicEllipse: '⬛○ Mosaic', tpl_mosaicPoly: '⬛⬟ Mosaic', tpl_drawLine: '✏️ Freehand line', tpl_drawBlur: '🫧 Blur draw', tpl_drawMosaic: '⬛ Mosaic draw', tpl_burst: '💥 Burst lines', tpl_ellipsis: '〰 Ellipsis line', tpl_blurFade: '🫧▽ Fade',
   tpSettings: '{0} settings', tpDefaultText: 'Text',
-  cOutline: 'Outline', cShadow: 'Shadow', cBlur: 'Blur', cColor: 'Color', cWidth: 'Width', cFill: 'Fill', cOpacity: 'Opacity',
+  cOutline: 'Outline', cShadow: 'Shadow', cBlur: 'Blur', cColor: 'Color', cWidth: 'Width', cFill: 'Fill', cOpacity: 'Opacity', cWaveCount: 'Waves', cFadeDir: 'Fade direction', cFadeDown: '↓ Down', cFadeUp: '↑ Up', cFadeRight: '→ Right', cFadeLeft: '← Left',
   cShapeOps: 'Shape', cMakeH: 'Make horizontal', cMakeV: 'Make vertical', cSnap45: 'Snap to nearest 45°', cSwapEnds: 'Swap start / end',
   cEraser: 'Eraser', cOn: 'On', cEraserDraw: 'Draw with the eraser on this item', cHeadBoth: 'Arrowhead at start too', cWpct: 'W %', cHpct: 'H %', cHpctTitle: 'Same unit as width (% of image width)', cSize: 'Size', cTextColor: 'Text color', cAlign: 'Align',
   cCenter: 'Center', cLeft: 'Left', cRight: 'Right', cFont: 'Font', cFontSansGroup: 'Sans-serif', cFontDefault: 'Sans (default)',
@@ -2530,13 +2534,13 @@ $('btn-eyedrop').addEventListener('click',async()=>{
 
 // ===== トッピングタブ =====
 
-const TP_LABEL_KEYS={text:'tpl_text',image:'tpl_image',line:'tpl_line',arrow:'tpl_arrow',rect:'tpl_rect',ellipse:'tpl_ellipse',poly:'tpl_poly','blur-rect':'tpl_blurRect','blur-ellipse':'tpl_blurEllipse','blur-poly':'tpl_blurPoly','mosaic-rect':'tpl_mosaicRect','mosaic-ellipse':'tpl_mosaicEllipse','mosaic-poly':'tpl_mosaicPoly','draw-line':'tpl_drawLine','draw-blur':'tpl_drawBlur','draw-mosaic':'tpl_drawMosaic',burst:'tpl_burst'};
+const TP_LABEL_KEYS={text:'tpl_text',image:'tpl_image',line:'tpl_line',arrow:'tpl_arrow',rect:'tpl_rect',ellipse:'tpl_ellipse',poly:'tpl_poly','blur-rect':'tpl_blurRect','blur-ellipse':'tpl_blurEllipse','blur-poly':'tpl_blurPoly','blur-fade':'tpl_blurFade','mosaic-rect':'tpl_mosaicRect','mosaic-ellipse':'tpl_mosaicEllipse','mosaic-poly':'tpl_mosaicPoly','draw-line':'tpl_drawLine','draw-blur':'tpl_drawBlur','draw-mosaic':'tpl_drawMosaic',burst:'tpl_burst',ellipsis:'tpl_ellipsis'};
 const tpLabel = ty => { const k = TP_LABEL_KEYS[ty]; return k ? tr(k) : ty; };
 
 function createToppingItem(type){
   const base={id:state.nextToppingId++,type,rotation:0,hidden:false,stroke2Enabled:false,stroke2Color:'#ffffff',stroke2Width:3,shadowEnabled:false,shadowColor:'#000000',shadowBlur:8,shadowX:3,shadowY:3};
   switch(type){
-    case 'text':  return{...base,text:tr('tpDefaultText'),x:50,y:50,fontSize:80,color:'#ffffff',textAlign:'center',strokeWidth:3,strokeColor:'#000000',shadowEnabled:true,shadowColor:'#000000',shadowBlur:6,shadowX:2,shadowY:2};
+    case 'text':  return{...base,text:tr('tpDefaultText'),x:50,y:50,fontSize:80,color:'#ffffff',textAlign:'center',strokeWidth:3,strokeColor:'#000000',shadowEnabled:true,shadowColor:'#000000',shadowBlur:6,shadowX:2,shadowY:2,opacity:100};
     case 'image': return{...base,imgKey:'',name:'',x:30,y:30,w:40,h:40,color:'#ffffff',strokeWidth:0,opacity:100,lockAspect:true,_ar:1};
     case 'line':  return{...base,x:20,y:50,x2:80,y2:50,color:'#ff4444',strokeWidth:4};
     case 'arrow': return{...base,x:20,y:50,x2:80,y2:50,color:'#ff4444',strokeWidth:4,headSize:40,headAngle:30};
@@ -2544,6 +2548,7 @@ function createToppingItem(type){
     case 'ellipse':return{...base,x:30,y:30,w:25,h:25,color:'#ff4444',strokeWidth:4,fillEnabled:false,fillColor:'#ff4444',fillOpacity:30,lockAspect:true,_ar:1};
     case 'poly':  return{...base,points:[{x:50,y:20},{x:80,y:70},{x:20,y:70}],color:'#ff4444',strokeWidth:4,fillEnabled:false,fillColor:'#ff4444',fillOpacity:30};
     case 'blur-rect':  return{...base,x:30,y:30,w:40,h:30,intensity:20,lockAspect:false};
+    case 'blur-fade': return{...base,x:30,y:55,w:40,h:30,intensity:20,fadeDir:'down',lockAspect:false};
     case 'blur-ellipse':return{...base,x:30,y:30,w:40,h:30,intensity:20,lockAspect:false};
     case 'blur-poly':  return{...base,points:[{x:35,y:25},{x:65,y:25},{x:75,y:65},{x:50,y:75},{x:25,y:65}],intensity:20};
     case 'mosaic-rect':  return{...base,x:30,y:30,w:40,h:30,intensity:20,lockAspect:false};
@@ -2563,6 +2568,7 @@ function createToppingItem(type){
       count:100,           // 本数
       seed:Math.floor(Math.random()*1e9), // バラつきの乱数シード（再描画のたびに変わらないよう固定）
       opacity:100};
+    case 'ellipsis': return{...base,x:20,y:46,w:60,h:8,color:'#333333',strokeWidth:3,waveCount:4,opacity:100,lockAspect:false};
     default:return base;
   }
 }
@@ -2846,6 +2852,7 @@ function drawTextItem(ctx,t,W,H,scale){
   if(!t.text?.trim())return;
   const x=t.x/100*W,y=t.y/100*H,fs=Math.max(1,Math.round((t.fontSize||80)*scale));
   ctx.save();
+  ctx.globalAlpha=(t.opacity!=null?t.opacity:100)/100;
   if(t.rotation)  {ctx.translate(x,y);ctx.rotate(t.rotation*Math.PI/180);ctx.translate(-x,-y);}
   const ff2=t.fontFamily&&t.fontFamily!=='sans-serif'?'"'+t.fontFamily+'"':'sans-serif';ctx.font='bold '+fs+'px '+ff2;
   ctx.textAlign=t.textAlign||'center';ctx.textBaseline='middle';
@@ -2857,6 +2864,20 @@ function drawTextItem(ctx,t,W,H,scale){
     ctx.shadowOffsetX=(t.shadowX||2)*scale;ctx.shadowOffsetY=(t.shadowY||2)*scale;ctx.shadowBlur=(t.shadowBlur||6)*scale;
     ctx.fillStyle=t.color||'#fff';ctx.fillText(line,x,ly);
   });
+  ctx.restore();
+}
+
+function drawEllipsisItem(ctx,t,W,H,scale){
+  const g=getShapeGeomCanvas(t,W,H),waves=Math.max(1,t.waveCount||4),amp=g.h*0.2;
+  ctx.save();
+  if(t.rotation){const c=getRotationPivotPx(t,W,H);ctx.translate(c.x,c.y);ctx.rotate(t.rotation*Math.PI/180);ctx.translate(-c.x,-c.y);}
+  ctx.globalAlpha=(t.opacity!=null?t.opacity:100)/100;
+  ctx.strokeStyle=t.color||'#333333';ctx.lineWidth=Math.max(0.5,(t.strokeWidth||3)*scale);ctx.lineCap='round';ctx.lineJoin='round';
+  for(const cy of [g.y+g.h*0.3,g.y+g.h*0.7]){
+    ctx.beginPath();
+    for(let x=0;x<=g.w;x+=2){const y=cy+Math.sin(x/g.w*waves*Math.PI*2)*amp;if(x===0)ctx.moveTo(g.x+x,y);else ctx.lineTo(g.x+x,y);}
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -3001,7 +3022,7 @@ function drawEffectItem(ctx,s,W,H,scale){
   // クリップパスを構築
   const buildClip=()=>{
     ctx.beginPath();
-    if(shape==='rect'){
+    if(shape==='rect'||shape==='fade'){
       ctx.rect(px(s.x),py(s.y),px(s.w),px(s.h));
     }else if(shape==='ellipse'){
       const ecx=px(s.x)+px(s.w)/2,ecy=py(s.y)+px(s.h)/2;
@@ -3035,6 +3056,16 @@ function drawEffectItem(ctx,s,W,H,scale){
     bc.filter=`blur(${intensity}px)`;
     bc.drawImage(snap,0,0);
     bc.filter='none';
+    if(shape==='fade'){
+      const g=getShapeGeomCanvas(s,W,H),dir=s.fadeDir||'down';
+      let x0=g.x,y0=g.y,x1=g.x,y1=g.y+g.h;
+      if(dir==='up'){y0=g.y+g.h;y1=g.y;}
+      else if(dir==='right'){x1=g.x+g.w;y1=g.y;}
+      else if(dir==='left'){x0=g.x+g.w;x1=g.x;y1=g.y;}
+      bc.globalCompositeOperation='destination-in';
+      const grad=bc.createLinearGradient(x0,y0,x1,y1);grad.addColorStop(0, 'rgba(0,0,0,0)');grad.addColorStop(1,'rgba(0,0,0,1)');
+      bc.fillStyle=grad;bc.fillRect(g.x,g.y,g.w,g.h);bc.globalCompositeOperation='source-over';
+    }
     ctx.drawImage(blurred,0,0);
   }else{
     // モザイク: 縮小→ニアレストネイバー拡大
@@ -3067,6 +3098,7 @@ function applyToppings(ctx,W,H,scale,liveId,livePreviewStroke){
     else if(type==='draw-blur'||type==='draw-mosaic')drawFreehandEffect(ctx,item,W,H,scale);
     else if(type.startsWith('blur')||type.startsWith('mosaic'))drawEffectItem(ctx,item,W,H,scale);
     else if(type==='burst')drawBurstItem(ctx,item,W,H,scale);
+    else if(type==='ellipsis')drawEllipsisItem(ctx,item,W,H,scale);
     else if(type==='image')drawImageTopping(ctx,item,W,H,scale);
     else drawShapeItem(ctx,item,W,H,scale);
   });
@@ -3306,6 +3338,9 @@ function toppingMiniPreview(t){
     }
     return '<svg width="40" height="20" style="flex-shrink:0">'+lines+'</svg>';
   }
+  if(type==='ellipsis'){
+    return '<svg width="40" height="20" style="flex-shrink:0"><path d="M2,6 C5,2 8,2 11,6 S17,10 20,6 S26,2 29,6 S35,10 38,6" stroke="'+col+'" stroke-width="1.5" fill="none"/><path d="M2,14 C5,10 8,10 11,14 S17,18 20,14 S26,10 29,14 S35,18 38,14" stroke="'+col+'" stroke-width="1.5" fill="none"/></svg>';
+  }
   const W=40,H=20,pad=2;
   const fo=t.fillEnabled?(t.fillOpacity!=null?t.fillOpacity:30)/100:0;
   const fc=t.fillEnabled?(t.fillColor||'#ff4444'):'none';
@@ -3343,6 +3378,7 @@ function toppingMiniPreview(t){
   if(type.startsWith('blur')||type.startsWith('mosaic')){
     const isBlur=type.startsWith('blur'),sh=type.split('-')[1];
     const col2=isBlur?'#88aaff':'#888888',fid='ef'+t.id;
+    if(sh==='fade')return '<svg width="40" height="20" style="flex-shrink:0"><defs><linearGradient id="'+fid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#88aaff" stop-opacity="0"/><stop offset="1" stop-color="#88aaff" stop-opacity="1"/></linearGradient></defs><rect x="2" y="2" width="36" height="16" fill="url(#'+fid+')" stroke="#88aaff" stroke-width="1.5"/></svg>';
     const blurSvg=isBlur?`<defs><filter id="${fid}"><feGaussianBlur stdDeviation="2"/></filter></defs>`:'',
           fattr=isBlur?`filter="url(#${fid})" opacity="0.85"`:'fill="none"';
     if(sh==='rect')  return `<svg width="40" height="20" style="flex-shrink:0">${blurSvg}<rect x="2" y="2" width="36" height="16" ${fattr} fill="${isBlur?col2:'none'}" stroke="${col2}" stroke-width="1.5"/></svg>`;
@@ -3467,7 +3503,7 @@ function renderToppingControlsHTML(t){
       '<div class="adj-row"><span class="adj-label">'+tr('cShadow')+'</span>'+
       '<label style="display:flex;align-items:center;gap:3px;font-size:11px;cursor:pointer"><input type="checkbox" class="tp-sha"'+(t.shadowEnabled?' checked':'')+'> '+tr('cOn')+'</label>'+
       '<input type="color" class="tp-shc tp-color-inp" value="'+t.shadowColor+'">'+
-      '<span style="font-size:10px;margin-left:4px">'+tr('cBlur')+'</span><input type="number" class="tp-shb tp-num-inp" min="0" max="50" value="'+t.shadowBlur+'"></div>';
+      '<span style="font-size:10px;margin-left:4px">'+tr('cBlur')+'</span><input type="number" class="tp-shb tp-num-inp" min="0" max="50" value="'+t.shadowBlur+'"></div>'+opacityHTML(t);
   }
   if(type==='line'){
     return lineOpsHTML()+adjRowHTML(tr('cStartX'),'tp-x',0,100,t.x,'tp-x-val',0.1)+adjRowHTML(tr('cStartY'),'tp-y',0,100,t.y,'tp-y-val',0.1)+
@@ -3507,6 +3543,11 @@ function renderToppingControlsHTML(t){
       '<div class="adj-row"><button type="button" class="tp-reshuffle adj-btn">'+tr('cReshuffle')+'</button></div>'+
       opacityHTML(t)+strokeShadowHTML(t);
   }
+  if(type==='ellipsis'){
+    return adjRowHTML('X%','tp-x',0,100,t.x,'tp-x-val',0.1)+adjRowHTML('Y%','tp-y',0,100,t.y,'tp-y-val',0.1)+
+      sizeLockHTML(t)+colorLineHTML(t,{label:tr('cColor')})+
+      adjRowHTML(tr('cWaveCount'),'tp-wave-count',2,12,t.waveCount||4,'tp-wave-count-val')+opacityHTML(t);
+  }
   if(type==='poly'){
     let html=(t.points||[]).map((p,i)=>
       '<div class="adj-row"><span class="adj-label">'+trf('cPoint', i+1)+'</span>'
@@ -3523,7 +3564,7 @@ function renderToppingControlsHTML(t){
   if(type.startsWith('blur')||type.startsWith('mosaic')){
     const isBlur=type.startsWith('blur'),sh=type.split('-')[1];
     let html='';
-    if(sh==='rect'||sh==='ellipse'){
+    if(sh==='rect'||sh==='ellipse'||sh==='fade'){
       html=adjRowHTML('X%','tp-x',0,100,t.x,'tp-x-val',0.1)+adjRowHTML('Y%','tp-y',0,100,t.y,'tp-y-val',0.1)+sizeLockHTML(t);
     }else if(sh==='poly'){
       html=(t.points||[]).map((p,i)=>
@@ -3537,6 +3578,11 @@ function renderToppingControlsHTML(t){
         +'<button type="button" class="tp-poly-add adj-btn">'+tr('cAddPoint')+'</button>'
         +((t.points||[]).length>3?'<button type="button" class="tp-poly-del adj-btn" style="margin-left:4px">'+tr('cDelPoint')+'</button>':'')+'</div>';
     }
+    if(sh==='fade')html+='<div class="adj-row"><span class="adj-label">'+tr('cFadeDir')+'</span><select class="tp-fadedir tp-select">'+
+      '<option value="down"'+((t.fadeDir||'down')==='down'?' selected':'')+'>'+tr('cFadeDown')+'</option>'+ 
+      '<option value="up"'+(t.fadeDir==='up'?' selected':'')+'>'+tr('cFadeUp')+'</option>'+ 
+      '<option value="right"'+(t.fadeDir==='right'?' selected':'')+'>'+tr('cFadeRight')+'</option>'+ 
+      '<option value="left"'+(t.fadeDir==='left'?' selected':'')+'>'+tr('cFadeLeft')+'</option></select></div>';
     html+=adjRowHTML(isBlur?tr('cBlur'):tr('cBlock'),'tp-intensity',2,100,t.intensity||20,'tp-intensity-val');
     return html;
   }
@@ -3591,6 +3637,8 @@ function bindToppingControls(container,t){
     const sha=container.querySelector('.tp-sha');if(sha)sha.addEventListener('change',e=>{t.shadowEnabled=e.target.checked;upd();});
     const shc=container.querySelector('.tp-shc');if(shc)shc.addEventListener('input',e=>{t.shadowColor=e.target.value;upd();});
     const shb=container.querySelector('.tp-shb');if(shb)shb.addEventListener('input',e=>{t.shadowBlur=parseFloat(e.target.value)||0;upd();});
+    const op=container.querySelector('.tp-opacity'),opv=container.querySelector('.tp-opacity-val');
+    if(op)op.addEventListener('input',()=>{t.opacity=parseFloat(op.value);if(opv)opv.textContent=Math.round(t.opacity);upd();});
   }
   if(type==='line'||type==='arrow'){
     bs('tp-x2','x2','tp-x2-val');bs('tp-y2','y2','tp-y2-val');
@@ -3603,7 +3651,7 @@ function bindToppingControls(container,t){
       const hb=container.querySelector('.tp-headboth');if(hb)hb.addEventListener('change',e=>{t.headBoth=e.target.checked;upd();});
     }
   }
-  if(type==='rect'||type==='ellipse'){
+  if(type==='rect'||type==='ellipse'||type==='ellipsis'){
     const wEl=container.querySelector('.tp-w'),hEl=container.querySelector('.tp-h');
     const wVl=container.querySelector('.tp-w-val'),hVl=container.querySelector('.tp-h-val');
     const lockBtn=container.querySelector('.tp-lock-btn');
@@ -3636,6 +3684,12 @@ function bindToppingControls(container,t){
     if(lockBtn)lockBtn.addEventListener('click',()=>{t.lockAspect=!t.lockAspect;if(t.lockAspect)t._ar=(t.h||1)/(t.w||1);lockBtn.textContent=t.lockAspect?'🔒':'🔓';lockBtn.classList.toggle('locked',t.lockAspect);});
     const mc=container.querySelector('.tp-mainc');if(mc)mc.addEventListener('input',e=>{t.color=e.target.value;upd();});
     const sw=container.querySelector('.tp-sw');if(sw)sw.addEventListener('input',e=>{const n=parseFloat(e.target.value);if(isNaN(n))return;t.strokeWidth=Math.max(0,n);upd();}); // 0=線なし
+    const op=container.querySelector('.tp-opacity'),opv=container.querySelector('.tp-opacity-val');
+    if(op)op.addEventListener('input',()=>{t.opacity=parseFloat(op.value);if(opv)opv.textContent=Math.round(t.opacity);upd();});
+  }
+  if(type==='ellipsis'){
+    const wc=container.querySelector('.tp-wave-count'),wcv=container.querySelector('.tp-wave-count-val');
+    if(wc)wc.addEventListener('input',()=>{t.waveCount=parseFloat(wc.value);if(wcv)wcv.textContent=Math.round(t.waveCount);upd();});
     const op=container.querySelector('.tp-opacity'),opv=container.querySelector('.tp-opacity-val');
     if(op)op.addEventListener('input',()=>{t.opacity=parseFloat(op.value);if(opv)opv.textContent=Math.round(t.opacity);upd();});
   }
@@ -3690,7 +3744,10 @@ function bindToppingControls(container,t){
   // blur/mosaic エフェクト
   if(type.startsWith('blur')||type.startsWith('mosaic')){
     const sh=type.split('-')[1];
-    if(sh==='rect'||sh==='ellipse'){
+    if(sh==='fade'){
+      const fd=container.querySelector('.tp-fadedir');if(fd)fd.addEventListener('change',e=>{t.fadeDir=e.target.value;upd();});
+    }
+    if(sh==='rect'||sh==='ellipse'||sh==='fade'){
       bs('tp-x','x','tp-x-val');bs('tp-y','y','tp-y-val');
       const wEl=container.querySelector('.tp-w'),hEl=container.querySelector('.tp-h');
       const wVl=container.querySelector('.tp-w-val'),hVl=container.querySelector('.tp-h-val');
@@ -3788,7 +3845,7 @@ function renderToppingCanvas(){
         const g0=isText?getTextGeomCanvas(sel,tc.width,tc.height):getShapeGeomCanvas(sel,tc.width,tc.height);
         ctx.translate(g0.cx,g0.cy);ctx.rotate(sel.rotation*Math.PI/180);ctx.translate(-g0.cx,-g0.cy);
       }
-      if(isEffect||type==='rect'||type==='ellipse'||type==='image'){
+      if(isEffect||type==='rect'||type==='ellipse'||type==='image'||type==='ellipsis'){
         ctx.setLineDash([5/TZ.scale,4/TZ.scale]);
         ctx.beginPath();
         if(sh==='rect'){
@@ -4059,7 +4116,8 @@ function getTextGeomCanvas(t,W,H){
 }
 // 形状の種類（rect/ellipse/poly等）。画像トッピングは四角形と同じ扱い（ハンドル・当たり判定を共用）
 function shapeKind(type){
-  if(type==='image')return'rect';
+  if(type==='image'||type==='ellipsis')return'rect';
+  if(type==='blur-fade')return'rect';
   return type.includes('-')?type.split('-')[1]:type;
 }
 function getShapeGeomCanvas(t,W,H){
