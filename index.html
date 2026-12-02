@@ -2317,6 +2317,30 @@ function calcNaturalDimensions(){
 // ===== トッピング描画 =====
 
 // ===== ぼかし・モザイク描画 =====
+// filter:blur() は画像の外側（透明）を拾うため、端からアルファが抜けて弱くなり、
+// 大きな半径では中央付近まで届く。周囲へ鏡像タイリングで拡張してからぼかし、
+// 中央の W×H を切り戻すことで、全面が均一に・完全にぼけた画像を作る。
+function makePaddedBlur(snap,W,H,radius){
+  // ガウスぼかしの裾は半径の2〜3倍先まで届くため、余白は半径の2倍取る
+  const p=Math.max(2,Math.ceil(radius*2));
+  const bw=W+p*2,bh=H+p*2;
+  const ext=document.createElement('canvas');ext.width=bw;ext.height=bh;
+  const ex=ext.getContext('2d');
+  for(let ty=-1;ty<=1;ty++)for(let tx=-1;tx<=1;tx++){
+    ex.save();
+    ex.translate(p+tx*W+(tx<0?W:0),p+ty*H+(ty<0?H:0));
+    ex.scale(tx<0?-1:1,ty<0?-1:1);
+    ex.drawImage(snap,0,0);
+    ex.restore();
+  }
+  const blr=document.createElement('canvas');blr.width=bw;blr.height=bh;
+  const bx=blr.getContext('2d');
+  bx.filter=`blur(${radius}px)`;bx.drawImage(ext,0,0);bx.filter='none';
+  const out=document.createElement('canvas');out.width=W;out.height=H;
+  out.getContext('2d').drawImage(blr,p,p,W,H,0,0,W,H);
+  return out;
+}
+
 function _pointInPoly(px,py,pts){
   let inside=false;
   for(let i=0,j=pts.length-1;i<pts.length;j=i++){
@@ -2568,7 +2592,7 @@ function createToppingItem(type){
       count:100,           // 本数
       seed:Math.floor(Math.random()*1e9), // バラつきの乱数シード（再描画のたびに変わらないよう固定）
       opacity:100};
-    case 'ellipsis': return{...base,x:20,y:46,w:60,h:8,color:'#333333',strokeWidth:3,waveCount:4,opacity:100,lockAspect:false};
+    case 'ellipsis': return{...base,x:20,y:46,w:60,h:8,color:'#333333',strokeWidth:3,waveCount:4,opacity:100,lockAspect:false,fillEnabled:false,fillColor:'#ffffff',fillOpacity:100};
     default:return base;
   }
 }
@@ -2851,19 +2875,33 @@ document.addEventListener('change',e=>{
 function drawTextItem(ctx,t,W,H,scale){
   if(!t.text?.trim())return;
   const x=t.x/100*W,y=t.y/100*H,fs=Math.max(1,Math.round((t.fontSize||80)*scale));
+  const ff2=t.fontFamily&&t.fontFamily!=='sans-serif'?'"'+t.fontFamily+'"':'sans-serif';
+  const font='bold '+fs+'px '+ff2;
+  const lines=t.text.split('\n'),lh=fs*1.28,totalH=(lines.length-1)*lh;
+  // 透明度は「文字＋縁取り＋影」を不透明で描いたレイヤーへ一括で掛ける。
+  // 描画時にそのまま globalAlpha を掛けると、半透明の塗りの下から縁取り（黒）や影が
+  // 透けて色が暗く濁るため、画像トッピングと同じレイヤー方式にする。
+  const mc=document.createElement('canvas').getContext('2d');mc.font=font;
+  let textW=0;lines.forEach(line=>{textW=Math.max(textW,mc.measureText(line).width);});
+  const swPx=(t.strokeWidth||0)>0?(t.strokeWidth||3)*scale:0;
+  const shPad=t.shadowEnabled?((t.shadowBlur||6)*scale+Math.max(Math.abs((t.shadowX||2)*scale),Math.abs((t.shadowY||2)*scale))):0;
+  const pad=Math.ceil(swPx+shPad)+4;
+  const lw=Math.max(1,Math.ceil(textW+pad*2)),lhPx=Math.max(1,Math.ceil(totalH+fs+pad*2));
+  const layer=document.createElement('canvas');layer.width=lw;layer.height=lhPx;
+  const lc=layer.getContext('2d');
+  lc.font=font;lc.textBaseline='middle';lc.textAlign=t.textAlign||'center';
+  const anchorX=t.textAlign==='left'?pad:(t.textAlign==='right'?lw-pad:lw/2);
+  lines.forEach((line,li)=>{
+    const ly=lhPx/2-totalH/2+li*lh;
+    if((t.strokeWidth||0)>0){lc.save();lc.shadowColor='transparent';lc.shadowBlur=0;lc.strokeStyle=t.strokeColor||'#000';lc.lineWidth=(t.strokeWidth||3)*scale*2;lc.lineJoin='round';lc.strokeText(line,anchorX,ly);lc.restore();}
+    lc.shadowColor=(t.shadowEnabled&&t.shadowColor)||'transparent';
+    lc.shadowOffsetX=(t.shadowX||2)*scale;lc.shadowOffsetY=(t.shadowY||2)*scale;lc.shadowBlur=(t.shadowBlur||6)*scale;
+    lc.fillStyle=t.color||'#fff';lc.fillText(line,anchorX,ly);
+  });
   ctx.save();
   ctx.globalAlpha=(t.opacity!=null?t.opacity:100)/100;
-  if(t.rotation)  {ctx.translate(x,y);ctx.rotate(t.rotation*Math.PI/180);ctx.translate(-x,-y);}
-  const ff2=t.fontFamily&&t.fontFamily!=='sans-serif'?'"'+t.fontFamily+'"':'sans-serif';ctx.font='bold '+fs+'px '+ff2;
-  ctx.textAlign=t.textAlign||'center';ctx.textBaseline='middle';
-  const lines=t.text.split('\n'),lh=fs*1.28,totalH=(lines.length-1)*lh;
-  lines.forEach((line,li)=>{
-    const ly=y-totalH/2+li*lh;
-    if((t.strokeWidth||0)>0){ctx.save();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.strokeStyle=t.strokeColor||'#000';ctx.lineWidth=(t.strokeWidth||3)*scale*2;ctx.lineJoin='round';ctx.strokeText(line,x,ly);ctx.restore();}
-    ctx.shadowColor=(t.shadowEnabled&&t.shadowColor)||'transparent';
-    ctx.shadowOffsetX=(t.shadowX||2)*scale;ctx.shadowOffsetY=(t.shadowY||2)*scale;ctx.shadowBlur=(t.shadowBlur||6)*scale;
-    ctx.fillStyle=t.color||'#fff';ctx.fillText(line,x,ly);
-  });
+  if(t.rotation){ctx.translate(x,y);ctx.rotate(t.rotation*Math.PI/180);ctx.translate(-x,-y);}
+  ctx.drawImage(layer,x-anchorX,y-lhPx/2);
   ctx.restore();
 }
 
@@ -2873,6 +2911,17 @@ function drawEllipsisItem(ctx,t,W,H,scale){
   if(t.rotation){const c=getRotationPivotPx(t,W,H);ctx.translate(c.x,c.y);ctx.rotate(t.rotation*Math.PI/180);ctx.translate(-c.x,-c.y);}
   ctx.globalAlpha=(t.opacity!=null?t.opacity:100)/100;
   ctx.strokeStyle=t.color||'#333333';ctx.lineWidth=Math.max(0.5,(t.strokeWidth||3)*scale);ctx.lineCap='round';ctx.lineJoin='round';
+  if(t.fillEnabled){
+    // 2本の波に挟まれた帯を塗る（上の波を進み、下の波を戻る閉領域）
+    const cyA=g.y+g.h*0.3,cyB=g.y+g.h*0.7;
+    ctx.save();
+    ctx.globalAlpha=(t.fillOpacity!=null?t.fillOpacity:100)/100;
+    ctx.beginPath();
+    for(let x=0;x<=g.w;x+=2){const y=cyA+Math.sin(x/g.w*waves*Math.PI*2)*amp;if(x===0)ctx.moveTo(g.x+x,y);else ctx.lineTo(g.x+x,y);}
+    for(let x=g.w;x>=0;x-=2){const y=cyB+Math.sin(x/g.w*waves*Math.PI*2)*amp;ctx.lineTo(g.x+x,y);}
+    ctx.closePath();ctx.fillStyle=t.fillColor||'#ffffff';ctx.fill();
+    ctx.restore();
+  }
   for(const cy of [g.y+g.h*0.3,g.y+g.h*0.7]){
     ctx.beginPath();
     for(let x=0;x<=g.w;x+=2){const y=cy+Math.sin(x/g.w*waves*Math.PI*2)*amp;if(x===0)ctx.moveTo(g.x+x,y);else ctx.lineTo(g.x+x,y);}
@@ -3050,20 +3099,18 @@ function drawEffectItem(ctx,s,W,H,scale){
   ctx.setTransform(1,0,0,1,0,0); // クリップ形状は回転済みで確定 → 以降は非回転座標で描画（中身自体は回転させない）
 
   if(isBlur){
-    // ぼかし: filter:blur() で処理
-    const blurred=document.createElement('canvas');blurred.width=W;blurred.height=H;
-    const bc=blurred.getContext('2d');
-    bc.filter=`blur(${intensity}px)`;
-    bc.drawImage(snap,0,0);
-    bc.filter='none';
+    // ぼかし: 鏡像パディング付きで処理（端のアルファ抜けで弱まるのを防ぐ）。
+    // フェードは終端（最もぼける側）で通常のぼかしより一段強くぼかす。
+    const blurred=makePaddedBlur(snap,W,H,shape==='fade'?Math.round(intensity*1.5):intensity);
     if(shape==='fade'){
+      const bc=blurred.getContext('2d');
       const g=getShapeGeomCanvas(s,W,H),dir=s.fadeDir||'down';
       let x0=g.x,y0=g.y,x1=g.x,y1=g.y+g.h;
       if(dir==='up'){y0=g.y+g.h;y1=g.y;}
       else if(dir==='right'){x1=g.x+g.w;y1=g.y;}
       else if(dir==='left'){x0=g.x+g.w;x1=g.x;y1=g.y;}
       bc.globalCompositeOperation='destination-in';
-      const grad=bc.createLinearGradient(x0,y0,x1,y1);grad.addColorStop(0, 'rgba(0,0,0,0)');grad.addColorStop(1,'rgba(0,0,0,1)');
+      const grad=bc.createLinearGradient(x0,y0,x1,y1);grad.addColorStop(0, 'rgba(0,0,0,0)');grad.addColorStop(0.9,'rgba(0,0,0,1)');grad.addColorStop(1,'rgba(0,0,0,1)');
       bc.fillStyle=grad;bc.fillRect(g.x,g.y,g.w,g.h);bc.globalCompositeOperation='source-over';
     }
     ctx.drawImage(blurred,0,0);
@@ -3546,7 +3593,7 @@ function renderToppingControlsHTML(t){
   if(type==='ellipsis'){
     return adjRowHTML('X%','tp-x',0,100,t.x,'tp-x-val',0.1)+adjRowHTML('Y%','tp-y',0,100,t.y,'tp-y-val',0.1)+
       sizeLockHTML(t)+colorLineHTML(t,{label:tr('cColor')})+
-      adjRowHTML(tr('cWaveCount'),'tp-wave-count',2,12,t.waveCount||4,'tp-wave-count-val')+opacityHTML(t);
+      adjRowHTML(tr('cWaveCount'),'tp-wave-count',2,12,t.waveCount||4,'tp-wave-count-val')+fillHTML(t)+opacityHTML(t);
   }
   if(type==='poly'){
     let html=(t.points||[]).map((p,i)=>
@@ -3690,6 +3737,10 @@ function bindToppingControls(container,t){
   if(type==='ellipsis'){
     const wc=container.querySelector('.tp-wave-count'),wcv=container.querySelector('.tp-wave-count-val');
     if(wc)wc.addEventListener('input',()=>{t.waveCount=parseFloat(wc.value);if(wcv)wcv.textContent=Math.round(t.waveCount);upd();});
+    const fe=container.querySelector('.tp-fill');if(fe)fe.addEventListener('change',e=>{t.fillEnabled=e.target.checked;upd();});
+    const fc=container.querySelector('.tp-fillc');if(fc)fc.addEventListener('input',e=>{t.fillColor=e.target.value;upd();});
+    const fo=container.querySelector('.tp-fillop');const fov=container.querySelector('.tp-fillop-val');
+    if(fo)fo.addEventListener('input',()=>{t.fillOpacity=parseFloat(fo.value);if(fov)fov.textContent=fo.value;upd();});
     const op=container.querySelector('.tp-opacity'),opv=container.querySelector('.tp-opacity-val');
     if(op)op.addEventListener('input',()=>{t.opacity=parseFloat(op.value);if(opv)opv.textContent=Math.round(t.opacity);upd();});
   }
