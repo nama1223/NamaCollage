@@ -57,6 +57,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   padding:3px 8px;border-radius:20px;display:none;flex-shrink:0;}
 .tp-cat-sel optgroup{font-style:normal;padding:0;margin:0}
 .tp-cat-sel option{padding:2px 4px}
+/* トッピング選択カスタムシート（純正 select はネイティブUIで開き CSS が効かないため） */
+#tp-picker{align-items:flex-end;justify-content:center;padding:0}
+.tp-picker-sheet{background:var(--surf);width:100%;max-width:520px;max-height:72vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:6px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgba(0,0,0,0.25);box-sizing:border-box}
+.tp-picker-head{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 4px;font-weight:700;font-size:14px;color:var(--text)}
+#tp-picker-close{background:none;border:none;font-size:15px;color:var(--muted);cursor:pointer;padding:4px 8px}
+.tp-picker-group{font-size:11px;font-weight:700;color:var(--muted);padding:10px 14px 2px}
+.tp-picker-item{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:9px 14px;font-size:14px;color:var(--text);cursor:pointer;touch-action:manipulation;box-sizing:border-box}
+.tp-picker-item:active{background:var(--surf2)}
 
 /* Main / scroll */
 #main{flex:1;min-height:0;overflow:hidden;}
@@ -803,6 +811,14 @@ html[lang="en"] .ca-label{width:64px;}
       <button type="button" id="tp-load-cancel" data-i18n="cancel" style="flex:1;padding:12px;border-radius:9px;border:1px solid var(--border2);background:var(--surf2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation;">キャンセル</button>
       <button type="button" id="tp-load-confirm" data-i18n="tpLoadConfirm" style="flex:1;padding:12px;border-radius:9px;border:none;background:var(--violet);color:#fff;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation;">上書きして読み込む</button>
     </div>
+  </div>
+</div>
+
+<!-- トッピング選択シート（線・図形・フィルタ共通） -->
+<div id="tp-picker" style="display:none;position:fixed;inset:0;background:rgba(0,20,60,0.45);z-index:999;">
+  <div class="tp-picker-sheet">
+    <div class="tp-picker-head"><span id="tp-picker-title"></span><button type="button" id="tp-picker-close">✕</button></div>
+    <div id="tp-picker-list"></div>
   </div>
 </div>
 
@@ -2870,6 +2886,59 @@ document.addEventListener('change',e=>{
     e.target.value='';
   }
 });
+
+// ===== トッピング選択カスタムシート =====
+// 純正 select は端末のネイティブUIで開き、option/optgroup への CSS が効かず
+// 行間が間延びする（Android 実機で確認）。そのため select は隠し、選択肢は
+// select の中身からその場で組み立てたアプリ内シートで選ばせる。
+// 選択時は select の値を変えて change を発火させ、上の既存ハンドラに乗せる。
+(function(){
+  const sheet=$('tp-picker'), list=$('tp-picker-list'), title=$('tp-picker-title');
+  if(!sheet||!list||!title) return;
+  let curSel=null;
+  function closePicker(){ sheet.style.display='none'; curSel=null; }
+  function itemRow(opt){
+    const b=document.createElement('button');
+    b.type='button'; b.className='tp-picker-item'; b.textContent=opt.textContent;
+    b.addEventListener('click',()=>{
+      const v=opt.value, sel=curSel;
+      closePicker();
+      if(sel&&v){ sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); }
+    });
+    return b;
+  }
+  function openPicker(sel){
+    curSel=sel;
+    title.textContent=sel.options[0].textContent;
+    list.innerHTML='';
+    [...sel.children].forEach(node=>{
+      if(node.tagName==='OPTGROUP'){
+        const h=document.createElement('div');
+        h.className='tp-picker-group'; h.textContent=node.label;
+        list.appendChild(h);
+        [...node.children].forEach(opt=>list.appendChild(itemRow(opt)));
+      }else if(node.tagName==='OPTION'&&node.value){
+        list.appendChild(itemRow(node));
+      }
+    });
+    sheet.style.display='flex';
+  }
+  sheet.addEventListener('click',e=>{ if(e.target===sheet) closePicker(); });
+  $('tp-picker-close').addEventListener('click',closePicker);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sheet.style.display!=='none') closePicker(); });
+  ['tp-sel-line','tp-sel-shape','tp-sel-filter'].forEach(id=>{
+    const sel=$(id); if(!sel) return;
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='tp-add-btn'; btn.id=id+'-btn';
+    const syncLabel=()=>{ btn.textContent=sel.options[0].textContent+' ▾'; };
+    syncLabel();
+    btn.addEventListener('click',()=>openPicker(sel));
+    sel.style.display='none';
+    sel.parentNode.insertBefore(btn,sel);
+    // 言語切替で option の文言が書き換わったらボタンの表示にも追随させる
+    new MutationObserver(syncLabel).observe(sel,{subtree:true,characterData:true,childList:true});
+  });
+})();
 
 // ===== 描画 =====
 function drawTextItem(ctx,t,W,H,scale){
