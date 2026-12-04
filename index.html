@@ -368,6 +368,7 @@ html[lang="en"] .ca-label{width:64px;}
 .tp-store-meta{font-size:11px;color:var(--muted);white-space:nowrap;}
 .tp-store-btn{padding:6px 10px;border-radius:7px;border:1px solid var(--border2);background:var(--surf);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;touch-action:manipulation;flex-shrink:0;}
 .tp-store-btn.danger{color:var(--danger);border-color:var(--danger);}
+.tp-myset-thumb{width:96px;height:72px;border:1px solid var(--border2);border-radius:7px;flex-shrink:0;background:#fff;}
 #tp-load-preview{max-width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--border);border-radius:8px;background:repeating-conic-gradient(#e8e8e8 0% 25%, #ffffff 0% 50%) 0 0/16px 16px;}
 .modal-scroll{max-height:82vh;overflow-y:auto;}
 </style>
@@ -796,6 +797,13 @@ html[lang="en"] .ca-label{width:64px;}
       <button type="button" id="tp-set-save" class="tp-store-btn" data-i18n="tpSetSave" style="background:var(--violet);color:#fff;border:none;padding:9px 12px;">現在のトッピングを保管</button>
     </div>
     <div id="tp-set-list" style="display:flex;flex-direction:column;gap:6px;margin-top:10px;"></div>
+    <div style="font-size:12px;font-weight:700;color:var(--muted);margin:18px 0 4px;" data-i18n="tpMySection">🎨 マイセット</div>
+    <div style="font-size:11.5px;color:var(--muted);margin:0 0 8px;line-height:1.6" data-i18n="tpMyHint">よく使う組み合わせを呼び出して、今のトッピングに「追加」できます（上書きされません）。</div>
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="tp-myset-name" data-i18n-ph="tpMySetNamePh" placeholder="マイセット名（例: いつもの枠セット）" style="flex:1;min-width:0;padding:9px 10px;border:1px solid var(--border2);border-radius:8px;background:var(--surf2);color:var(--text);font-size:13px;-webkit-user-select:text;user-select:text">
+      <button type="button" id="tp-myset-save" class="tp-store-btn" data-i18n="tpMySetSave" style="background:var(--violet);color:#fff;border:none;padding:9px 12px;">マイセットとして保存</button>
+    </div>
+    <div id="tp-myset-list" style="display:flex;flex-direction:column;gap:6px;margin-top:10px;"></div>
     <button type="button" class="modal-close" id="tp-storage-close" data-i18n="close" style="background:var(--surf2);color:var(--text);border:1px solid var(--border2);">閉じる</button>
   </div>
 </div>
@@ -991,6 +999,10 @@ ja: {
   fromFile: 'ファイル「{0}」', fromSet: '保管セット「{0}」', untitled: '無題',
   noSets: '保管されたセットはまだありません', setMeta: '{0} ・ {1}件', setLoad: '読み込み', setDelete: '削除', setDelConfirm: '本当に削除？',
   defaultSetName: 'トッピング {0}',
+  tpMySection: '🎨 マイセット', tpMyHint: 'よく使う組み合わせを呼び出して、今のトッピングに「追加」できます（上書きされません）。',
+  tpMySetNamePh: 'マイセット名（例: いつもの枠セット）', tpMySetSave: 'マイセットとして保存',
+  noMySets: 'マイセットはまだありません', mySetCount: '{0}件', mySetApply: '追加',
+  defaultMySetName: 'マイセット {0}', mySetAdded: 'マイセット「{0}」を追加しました',
   installDoneTitle: 'インストール済み', installDoneBody: 'NamaCollage はすでにアプリとしてインストールされています。',
   iosInstallTitle: 'iOSへのインストール方法',
   iosInstallBody: '<p>Safariでこのページを開いてください。</p><ol><li>画面下部の <strong>共有ボタン（□↑）</strong> をタップ</li><li>「<strong>ホーム画面に追加</strong>」を選択</li><li>右上の「<strong>追加</strong>」をタップ</li></ol><p style="margin-top:8px;font-size:11px;color:#888">※ Chrome・Firefoxでは対応していません。</p>',
@@ -1101,6 +1113,10 @@ en: {
   fromFile: 'File "{0}"', fromSet: 'Stored set "{0}"', untitled: 'Untitled',
   noSets: 'No stored sets yet', setMeta: '{0} · {1}', setLoad: 'Load', setDelete: 'Delete', setDelConfirm: 'Really delete?',
   defaultSetName: 'Toppings {0}',
+  tpMySection: '🎨 My sets', tpMyHint: 'Stamp a favorite combination onto your current toppings (adds to them — nothing is overwritten).',
+  tpMySetNamePh: 'My set name (e.g. Usual frames)', tpMySetSave: 'Save as my set',
+  noMySets: 'No my sets yet', mySetCount: '{0} items', mySetApply: 'Add',
+  defaultMySetName: 'My set {0}', mySetAdded: 'Added my set "{0}"',
   installDoneTitle: 'Installed', installDoneBody: 'NamaCollage is already installed as an app.',
   iosInstallTitle: 'How to install on iOS',
   iosInstallBody: '<p>Open this page in Safari.</p><ol><li>Tap the <strong>Share button (□↑)</strong> at the bottom</li><li>Choose "<strong>Add to Home Screen</strong>"</li><li>Tap "<strong>Add</strong>" at the top right</li></ol><p style="margin-top:8px;font-size:11px;color:#888">Note: not supported in Chrome or Firefox.</p>',
@@ -1164,13 +1180,14 @@ let idb = null;
 (async function initDB(){
   try{
     idb = await new Promise((res,rej)=>{
-      const r = indexedDB.open('NamaCollage_v1',3);
+      const r = indexedDB.open('NamaCollage_v1',4);
       r.onupgradeneeded = ()=>{
         const db=r.result;
         if(!db.objectStoreNames.contains('imgs'))           db.createObjectStore('imgs',{keyPath:'id'});
         if(!db.objectStoreNames.contains('meta'))           db.createObjectStore('meta');
         if(!db.objectStoreNames.contains('pending_shares')) db.createObjectStore('pending_shares',{autoIncrement:true});
         if(!db.objectStoreNames.contains('tpsets'))         db.createObjectStore('tpsets',{keyPath:'id'});
+        if(!db.objectStoreNames.contains('tpmysets'))       db.createObjectStore('tpmysets',{keyPath:'id'});
       };
       r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
     });
@@ -1580,7 +1597,7 @@ $('tp-load-confirm').addEventListener('click',async()=>{
   showModal(tr('loadedTitle'),tr('tpOverwritten'));
 });
 // ---- 保管モーダル ----
-function openTpStorage(){ renderTpSetList(); $('tp-storage-modal').style.display='flex'; }
+function openTpStorage(){ renderTpSetList(); renderMySetList(); $('tp-storage-modal').style.display='flex'; }
 function closeTpStorage(){ $('tp-storage-modal').style.display='none'; }
 $('tp-storage-btn')?.addEventListener('click',openTpStorage);
 $('tp-storage-btn2')?.addEventListener('click',openTpStorage);
@@ -1636,6 +1653,89 @@ $('tp-set-save').addEventListener('click',async()=>{
     $('tp-set-name').value='';
     renderTpSetList();
   }catch(e){ console.warn('tpset save error:',e); showModal(tr('storeFailedTitle'),escHtml(String(e.message||e))); }
+});
+
+// ---- マイセット（IndexedDB 'tpmysets' ストア、保管セットとは別枠） ----
+// 保管が「丸ごと上書きで読み込み」なのに対し、マイセットは「今のトッピングへ追加（スタンプ）」専用。
+// 一覧では名前だけだと中身が分からないため、各セットにトッピングだけを描いたサムネイルを必ず付ける。
+async function renderMySetThumb(cv,data){
+  const W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+  // 市松模様（透明な部分と白いトッピングを見分けられるように）
+  const sq=16;
+  for(let y=0;y<H;y+=sq)for(let x=0;x<W;x+=sq){ ctx.fillStyle=(((x+y)/sq)%2)?'#c9ced6':'#ffffff'; ctx.fillRect(x,y,sq,sq); }
+  // 画像トッピングの実体を一時登録（未登録のものだけ。描き終わったら掃除する）
+  const added=[];
+  for(const ti of data.toppingImages){
+    if(!TPIMG.has(ti.key)){ await tpImgRegister(ti.key,ti.name,ti.blob); added.push(ti.key); }
+  }
+  const saved=state.toppings;
+  state.toppings=data.toppings;
+  try{ applyToppings(ctx,W,H,W/(state.previewNat?state.previewNat.totalW:1000)); }
+  finally{ state.toppings=saved; }
+  const used=new Set(state.toppings.map(t=>t.type==='image'?t.imgKey:null).filter(Boolean));
+  for(const k of added){
+    if(!used.has(k)){ const rec=TPIMG.get(k); if(rec)URL.revokeObjectURL(rec.url); TPIMG.delete(k); }
+  }
+}
+async function applyMySetData(data){
+  // 画像実体を確定登録＋IndexedDBへ保存（上書き読み込みの applyTpData と同じ手順）
+  for(const ti of data.toppingImages){
+    if(!TPIMG.has(ti.key)) await tpImgRegister(ti.key,ti.name,ti.blob);
+    await dbTxW('meta',s=>s.put({name:ti.name,blob:ti.blob},'tpimg:'+ti.key)).catch(()=>{});
+  }
+  // ID を振り直して末尾へ追加する（既存トッピングはそのまま残す）
+  const clones=JSON.parse(JSON.stringify(data.toppings)).map(t=>({...t,id:state.nextToppingId++}));
+  state.toppings=state.toppings.concat(clones);
+  state.selectedToppingId=clones.length?clones[clones.length-1].id:null;
+  renderToppingList(); renderToppingCanvas(); renderSelectedPanel();
+  tpSaveNow(); // アンドゥ履歴に積む（追加前の状態へ「↩」で戻せる）
+  const used=new Set(state.toppings.map(t=>t.type==='image'?t.imgKey:null).filter(Boolean));
+  tpImgCleanupDB(used);
+}
+async function renderMySetList(){
+  const list=$('tp-myset-list'); if(!list) return;
+  let sets=[];
+  try{ sets=(await dbGetAll('tpmysets')).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)); }catch(e){ sets=[]; }
+  if(!sets.length){ list.innerHTML='<div style="font-size:12px;color:var(--muted);text-align:center;padding:6px;">'+tr('noMySets')+'</div>'; return; }
+  list.innerHTML='';
+  sets.forEach(set=>{
+    let data=null;
+    try{ data=parseTpPayload({format:'namatop',toppings:set.toppings,nextToppingId:set.nextToppingId,toppingImages:set.toppingImages||[]}); }catch(e){ data=null; }
+    const row=document.createElement('div'); row.className='tp-store-row';
+    const cv=document.createElement('canvas'); cv.width=192; cv.height=144; cv.className='tp-myset-thumb';
+    const mid=document.createElement('div'); mid.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
+    mid.innerHTML='<span class="tp-store-name">'+escHtml(set.name||tr('untitled'))+'</span><span class="tp-store-meta">'+trf('mySetCount',(set.toppings||[]).length)+'</span>';
+    const addBtn=document.createElement('button'); addBtn.type='button'; addBtn.className='tp-store-btn';
+    addBtn.style.cssText='background:var(--violet);color:#fff;border:none;'; addBtn.textContent=tr('mySetApply');
+    addBtn.addEventListener('click',async()=>{
+      if(!data){ showModal(tr('loadFailedTitle'),tr('badNamatop')); return; }
+      try{
+        await applyMySetData(data);
+        closeTpStorage();
+        showToast(trf('mySetAdded', set.name||tr('untitled')));
+      }catch(err){ showModal(tr('loadFailedTitle'),escHtml(String(err.message||err))); }
+    });
+    const delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='tp-store-btn danger'; delBtn.textContent=tr('setDelete');
+    delBtn.addEventListener('click',async()=>{
+      if(delBtn.dataset.armed){ await dbTxW('tpmysets',s=>s.delete(set.id)); renderMySetList(); }
+      else{ delBtn.dataset.armed='1'; delBtn.textContent=tr('setDelConfirm'); setTimeout(()=>{ if(delBtn.isConnected){ delete delBtn.dataset.armed; delBtn.textContent=tr('setDelete'); } },3000); }
+    });
+    row.appendChild(cv); row.appendChild(mid); row.appendChild(addBtn); row.appendChild(delBtn);
+    list.appendChild(row);
+    if(data) renderMySetThumb(cv,data).catch(e=>console.warn('myset thumb error:',e));
+  });
+}
+$('tp-myset-save').addEventListener('click',async()=>{
+  if(!state.toppings.length){ showModal(tr('noTpTitle'),tr('noTpStore')); return; }
+  const name=$('tp-myset-name').value.trim()||trf('defaultMySetName', new Date().toLocaleString(lang==='en'?'en-US':'ja-JP'));
+  try{
+    const payload=await buildTpPayload();
+    const rec={ id:'myset'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), name, savedAt:Date.now(),
+      toppings:payload.toppings, nextToppingId:payload.nextToppingId, toppingImages:payload.toppingImages };
+    await dbTxW('tpmysets',s=>s.put(rec));
+    $('tp-myset-name').value='';
+    renderMySetList();
+  }catch(e){ console.warn('myset save error:',e); showModal(tr('storeFailedTitle'),escHtml(String(e.message||e))); }
 });
 
 // メッセージ処理は init 内に統合
